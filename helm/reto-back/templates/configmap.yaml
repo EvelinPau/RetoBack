@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "reto-back.fullname" . }}-config
+  labels:
+    {{- include "reto-back.labels" . | nindent 4 }}
+data:
+  application.yml: |
+    spring:
+      application:
+        name: reto-back
+      profiles:
+        active: {{ .Values.app.profile }}
+      datasource:
+        url: jdbc:postgresql://{{ include "reto-back.postgresql.host" . }}:{{ .Values.postgresql.port }}/{{ .Values.postgresql.database }}
+        username: {{ .Values.postgresql.username }}
+      jpa:
+        hibernate:
+          ddl-auto: {{ .Values.config.spring.jpa.hibernate.ddlAuto }}
+        show-sql: {{ .Values.config.spring.jpa.showSql }}
+        properties:
+          hibernate:
+            format_sql: {{ .Values.config.spring.jpa.properties.hibernate.formatSql }}
+      jackson:
+        default-property-inclusion: {{ .Values.config.spring.jackson.defaultPropertyInclusion }}
+    server:
+      port: {{ .Values.config.server.port }}
+    logging:
+      level:
+        root: {{ .Values.app.logLevel }}
+        com.retoback: DEBUG
+    management:
+      endpoints:
+        web:
+          exposure:
+            include: health,info,metrics,prometheus
+      endpoint:
+        health:
+          probes:
+            enabled: true
+          show-details: always
+

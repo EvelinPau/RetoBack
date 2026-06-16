@@ -1,0 +1,82 @@
+# Valores para ambiente de producción
+replicaCount: 3
+
+image:
+  tag: "1.0.0"
+  pullPolicy: IfNotPresent
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 2Gi
+  requests:
+    cpu: 1000m
+    memory: 1Gi
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 20
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 75
+
+app:
+  javaOpts: "-Xms1024m -Xmx2048m"
+  profile: "prod"
+  logLevel: "WARN"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+  hosts:
+    - host: api.retoback.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: reto-back-tls
+      hosts:
+        - api.retoback.com
+
+postgresql:
+  persistence:
+    enabled: true
+    size: 50Gi
+    storageClass: "fast-ssd"
+  resources:
+    limits:
+      cpu: 2000m
+      memory: 2Gi
+    requests:
+      cpu: 1000m
+      memory: 1Gi
+
+config:
+  spring:
+    jpa:
+      hibernate:
+        ddlAuto: "validate"
+      showSql: false
+
+# IMPORTANTE: En producción, estos valores deben ser sobrescritos
+# usando --set o archivos de secrets externos (sealed-secrets, vault, etc.)
+secrets:
+  postgresql:
+    password: "CHANGEME_PRODUCTION_PASSWORD"
+  jwt:
+    secret: "CHANGEME_PRODUCTION_JWT_SECRET_MUST_BE_AT_LEAST_256_BITS_LONG"
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: app.kubernetes.io/name
+              operator: In
+              values:
+                - reto-back
+        topologyKey: kubernetes.io/hostname
+

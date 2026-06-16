@@ -1,0 +1,611 @@
+{
+  "info": {
+    "name": "Reto Back API - Collection",
+    "_postman_id": "reto-back-api-v1",
+    "description": "Colección completa de Postman para la API REST de Reto Back.\n\nIncluye todos los casos de uso del ejercicio:\n- Creación de usuarios (clientes)\n- Creación de cuentas bancarias\n- Registro de movimientos (depósitos y retiros)\n- Listado de movimientos\n- Reporte de estado de cuenta",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Creación de Usuarios",
+      "item": [
+        {
+          "name": "Crear Cliente - Jose Lema",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jose Lema\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 34,\n  \"identificacion\": \"0102030405\",\n  \"direccion\": \"Otavalo sn y principal\",\n  \"telefono\": \"098254785\",\n  \"contrasena\": \"1234\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Crea el primer cliente del sistema - Jose Lema"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cliente - Marianela Montalvo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Marianela Montalvo\",\n  \"genero\": \"FEMENINO\",\n  \"edad\": 28,\n  \"identificacion\": \"0102030406\",\n  \"direccion\": \"Amazonas y NNUU\",\n  \"telefono\": \"097548965\",\n  \"contrasena\": \"5678\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Crea el segundo cliente - Marianela Montalvo"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cliente - Juan Osorio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Osorio\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 45,\n  \"identificacion\": \"0988874587\",\n  \"direccion\": \"13 junio y Equinoccial\",\n  \"telefono\": \"098874587\",\n  \"contrasena\": \"1245\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Crea el tercer cliente - Juan Osorio"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Todos los Clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Obtiene la lista de todos los clientes activos"
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para la creación y gestión de clientes (usuarios del sistema)"
+    },
+    {
+      "name": "2. Creación de Cuentas de Usuario",
+      "item": [
+        {
+          "name": "Crear Cuenta Ahorro - Jose Lema (478758)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"478758\",\n  \"tipoCuenta\": \"AHORROS\",\n  \"saldoInicial\": 2000.00,\n  \"estado\": true,\n  \"clienteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Crea cuenta de ahorros para Jose Lema con saldo inicial de 2000"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cuenta Corriente - Marianela (225487)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"225487\",\n  \"tipoCuenta\": \"CORRIENTE\",\n  \"saldoInicial\": 100.00,\n  \"estado\": true,\n  \"clienteId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Crea cuenta corriente para Marianela Montalvo con saldo inicial de 100"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cuenta Ahorros - Juan Osorio (495878)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"495878\",\n  \"tipoCuenta\": \"AHORROS\",\n  \"saldoInicial\": 0.00,\n  \"estado\": true,\n  \"clienteId\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Crea cuenta de ahorros para Juan Osorio con saldo inicial de 0"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cuenta Ahorros - Marianela (496825)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"496825\",\n  \"tipoCuenta\": \"AHORROS\",\n  \"saldoInicial\": 540.00,\n  \"estado\": true,\n  \"clienteId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Crea segunda cuenta de ahorros para Marianela Montalvo con saldo inicial de 540"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Todas las Cuentas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Obtiene la lista de todas las cuentas activas"
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints para la creación y gestión de cuentas bancarias"
+    },
+    {
+      "name": "3. Crear Nueva Cuenta Corriente para Jose Lema",
+      "item": [
+        {
+          "name": "Crear Cuenta Corriente - Jose Lema (585545)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"585545\",\n  \"tipoCuenta\": \"CORRIENTE\",\n  \"saldoInicial\": 1000.00,\n  \"estado\": true,\n  \"clienteId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas"]
+            },
+            "description": "Crea cuenta corriente para Jose Lema con saldo inicial de 1000"
+          },
+          "response": []
+        }
+      ],
+      "description": "Caso de uso #3: Crear una nueva cuenta corriente para Jose Lema"
+    },
+    {
+      "name": "4. Realizar los Siguientes Movimientos",
+      "item": [
+        {
+          "name": "Retiro de 575 - Cuenta 478758",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"RETIRO\",\n  \"valor\": 575.00,\n  \"cuentaId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Retiro de 575 de la cuenta 478758 (Jose Lema - Ahorro)"
+          },
+          "response": []
+        },
+        {
+          "name": "Depósito de 600 - Cuenta 225487",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"DEPOSITO\",\n  \"valor\": 600.00,\n  \"cuentaId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Depósito de 600 en la cuenta 225487 (Marianela - Corriente)"
+          },
+          "response": []
+        },
+        {
+          "name": "Depósito de 150 - Cuenta 495878",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"DEPOSITO\",\n  \"valor\": 150.00,\n  \"cuentaId\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Depósito de 150 en la cuenta 495878 (Juan Osorio - Ahorro)"
+          },
+          "response": []
+        },
+        {
+          "name": "Retiro de 540 - Cuenta 496825",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"RETIRO\",\n  \"valor\": 540.00,\n  \"cuentaId\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Retiro de 540 de la cuenta 496825 (Marianela - Ahorro)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Caso de uso #4: Realizar los movimientos especificados en el ejercicio"
+    },
+    {
+      "name": "5. Listado de Movimiento por Fechas por Usuario",
+      "item": [
+        {
+          "name": "Reporte Estado de Cuenta - Marianela Montalvo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes?clienteId=2&desde=2026-06-01&hasta=2026-06-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["reportes"],
+              "query": [
+                {
+                  "key": "clienteId",
+                  "value": "2",
+                  "description": "ID del cliente (Marianela Montalvo)"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-06-01",
+                  "description": "Fecha inicial del reporte"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-06-30",
+                  "description": "Fecha final del reporte"
+                }
+              ]
+            },
+            "description": "Genera reporte de estado de cuenta para Marianela Montalvo en junio 2026"
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte Estado de Cuenta - Jose Lema",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reportes?clienteId=1&desde=2026-06-01&hasta=2026-06-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["reportes"],
+              "query": [
+                {
+                  "key": "clienteId",
+                  "value": "1",
+                  "description": "ID del cliente (Jose Lema)"
+                },
+                {
+                  "key": "desde",
+                  "value": "2026-06-01",
+                  "description": "Fecha inicial del reporte"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-06-30",
+                  "description": "Fecha final del reporte"
+                }
+              ]
+            },
+            "description": "Genera reporte de estado de cuenta para Jose Lema en junio 2026"
+          },
+          "response": []
+        }
+      ],
+      "description": "Caso de uso #5: Generar reportes de movimientos por fechas y usuario"
+    },
+    {
+      "name": "Casos de Error",
+      "item": [
+        {
+          "name": "Retiro sin Saldo Suficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoMovimiento\": \"RETIRO\",\n  \"valor\": 3000.00,\n  \"cuentaId\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Intenta retirar 3000 de una cuenta con saldo insuficiente.\nDebe retornar 400 con mensaje 'Saldo no disponible'"
+          },
+          "response": []
+        },
+        {
+          "name": "Cliente No Encontrado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes/9999",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes", "9999"]
+            },
+            "description": "Intenta obtener un cliente que no existe.\nDebe retornar 404 Not Found"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Cliente con Identificación Duplicada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Duplicado\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 30,\n  \"identificacion\": \"0102030405\",\n  \"direccion\": \"Test\",\n  \"telefono\": \"099999999\",\n  \"contrasena\": \"test\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Intenta crear un cliente con identificación ya existente.\nDebe retornar 400 con mensaje 'La identificacion ya existe'"
+          },
+          "response": []
+        },
+        {
+          "name": "Validación - Datos Incompletos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes"]
+            },
+            "description": "Intenta crear un cliente con datos incompletos.\nDebe retornar 400 con detalles de validación"
+          },
+          "response": []
+        }
+      ],
+      "description": "Casos de prueba para validar el manejo de errores y excepciones"
+    },
+    {
+      "name": "CRUD - Operaciones Completas",
+      "item": [
+        {
+          "name": "Actualizar Cliente (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Jose Lema Actualizado\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 35,\n  \"identificacion\": \"0102030405\",\n  \"direccion\": \"Nueva Dirección 123\",\n  \"telefono\": \"098254785\",\n  \"contrasena\": \"newpass123\",\n  \"estado\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes", "1"]
+            },
+            "description": "Actualiza todos los datos de un cliente existente"
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Cliente Parcialmente (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"099999999\",\n  \"direccion\": \"Dirección Actualizada\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/clientes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["clientes", "1"]
+            },
+            "description": "Actualiza solo campos específicos de un cliente"
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Cuenta por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cuentas/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["cuentas", "1"]
+            },
+            "description": "Obtiene los detalles de una cuenta específica"
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Movimiento por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movimientos/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos", "1"]
+            },
+            "description": "Obtiene los detalles de un movimiento específico"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Todos los Movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movimientos",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos"]
+            },
+            "description": "Obtiene la lista de todos los movimientos no eliminados"
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Movimiento (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movimientos/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["movimientos", "1"]
+            },
+            "description": "Marca un movimiento como eliminado (borrado lógico)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Operaciones CRUD completas para todas las entidades"
+    }
+  ]
+}
+

@@ -1,0 +1,13 @@
+apiVersion: v2
+name: reto-back
+description: API REST para gestión de clientes, cuentas y movimientos bancarios
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - banking
+  - api
+  - spring-boot
+maintainers:
+  - name: Reto Back Team
+

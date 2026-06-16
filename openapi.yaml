@@ -1,0 +1,1013 @@
+openapi: 3.0.3
+info:
+  title: Reto Back API - Sistema de Gestión Bancaria
+  description: |
+    API REST para la gestión de clientes, cuentas bancarias, movimientos y reportes de estado de cuenta.
+    
+    ## Funcionalidades principales
+    - **Gestión de Clientes**: CRUD completo con herencia de Persona
+    - **Gestión de Cuentas**: Cuentas de ahorro y corriente con saldo disponible
+    - **Gestión de Movimientos**: Registro de depósitos y retiros con validación de saldo
+    - **Reportes**: Estado de cuenta por cliente y rango de fechas
+    
+    ## Reglas de negocio
+    - Los retiros están sujetos a disponibilidad de saldo
+    - El sistema utiliza borrado lógico (campo `estado`)
+    - La identificación del cliente es única
+    - El número de cuenta es único
+    - Los movimientos mantienen trazabilidad completa
+
+  version: 1.0.0
+  contact:
+    name: Reto Back Team
+    email: soporte@retoback.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor de desarrollo local
+  - url: https://api.retoback.com
+    description: Servidor de producción
+
+tags:
+  - name: Clientes
+    description: Operaciones de gestión de clientes
+  - name: Cuentas
+    description: Operaciones de gestión de cuentas bancarias
+  - name: Movimientos
+    description: Operaciones de registro y consulta de movimientos
+  - name: Reportes
+    description: Generación de reportes y consultas
+
+paths:
+  /clientes:
+    get:
+      tags:
+        - Clientes
+      summary: Listar todos los clientes activos
+      description: Obtiene la lista completa de clientes con estado activo
+      operationId: getAllClientes
+      responses:
+        '200':
+          description: Lista de clientes obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClienteResponse'
+              example:
+                - clienteId: 1
+                  nombre: "Jose Lema"
+                  genero: "MASCULINO"
+                  edad: 34
+                  identificacion: "0102030405"
+                  direccion: "Otavalo sn y principal"
+                  telefono: "098254785"
+                  estado: true
+                - clienteId: 2
+                  nombre: "Marianela Montalvo"
+                  genero: "FEMENINO"
+                  edad: 28
+                  identificacion: "0102030406"
+                  direccion: "Amazonas y NNUU"
+                  telefono: "097548965"
+                  estado: true
+
+    post:
+      tags:
+        - Clientes
+      summary: Crear un nuevo cliente
+      description: Registra un nuevo cliente en el sistema
+      operationId: createCliente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteRequest'
+            example:
+              nombre: "Juan Osorio"
+              genero: "MASCULINO"
+              edad: 45
+              identificacion: "0988874587"
+              direccion: "13 junio y Equinoccial"
+              telefono: "098874587"
+              contrasena: "1245"
+              estado: true
+      responses:
+        '201':
+          description: Cliente creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /clientes/{clienteId}:
+    get:
+      tags:
+        - Clientes
+      summary: Obtener cliente por ID
+      description: Obtiene la información detallada de un cliente específico
+      operationId: getClienteById
+      parameters:
+        - $ref: '#/components/parameters/ClienteIdParam'
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Clientes
+      summary: Actualizar cliente completo
+      description: Actualiza todos los datos de un cliente existente
+      operationId: updateCliente
+      parameters:
+        - $ref: '#/components/parameters/ClienteIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClienteRequest'
+      responses:
+        '200':
+          description: Cliente actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags:
+        - Clientes
+      summary: Actualizar cliente parcialmente
+      description: Actualiza campos específicos de un cliente
+      operationId: patchCliente
+      parameters:
+        - $ref: '#/components/parameters/ClienteIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientePatchRequest'
+            example:
+              nombre: "Jose Lema Actualizado"
+              estado: true
+      responses:
+        '200':
+          description: Cliente actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Clientes
+      summary: Eliminar cliente (borrado lógico)
+      description: Marca el cliente como inactivo (borrado lógico)
+      operationId: deleteCliente
+      parameters:
+        - $ref: '#/components/parameters/ClienteIdParam'
+      responses:
+        '204':
+          description: Cliente eliminado exitosamente
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /cuentas:
+    get:
+      tags:
+        - Cuentas
+      summary: Listar todas las cuentas activas
+      description: Obtiene la lista completa de cuentas con estado activo
+      operationId: getAllCuentas
+      responses:
+        '200':
+          description: Lista de cuentas obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CuentaResponse'
+              example:
+                - cuentaId: 1
+                  numeroCuenta: "478758"
+                  tipoCuenta: "AHORROS"
+                  saldoInicial: 2000.00
+                  saldoDisponible: 1425.00
+                  estado: true
+                  clienteId: 1
+
+    post:
+      tags:
+        - Cuentas
+      summary: Crear una nueva cuenta
+      description: Registra una nueva cuenta bancaria asociada a un cliente
+      operationId: createCuenta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CuentaRequest'
+            example:
+              numeroCuenta: "585545"
+              tipoCuenta: "CORRIENTE"
+              saldoInicial: 1000.00
+              estado: true
+              clienteId: 1
+      responses:
+        '201':
+          description: Cuenta creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuentaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /cuentas/{cuentaId}:
+    get:
+      tags:
+        - Cuentas
+      summary: Obtener cuenta por ID
+      description: Obtiene la información detallada de una cuenta específica
+      operationId: getCuentaById
+      parameters:
+        - $ref: '#/components/parameters/CuentaIdParam'
+      responses:
+        '200':
+          description: Cuenta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuentaResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Cuentas
+      summary: Actualizar cuenta completa
+      description: Actualiza todos los datos de una cuenta existente
+      operationId: updateCuenta
+      parameters:
+        - $ref: '#/components/parameters/CuentaIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CuentaRequest'
+      responses:
+        '200':
+          description: Cuenta actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuentaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      tags:
+        - Cuentas
+      summary: Actualizar cuenta parcialmente
+      description: Actualiza campos específicos de una cuenta
+      operationId: patchCuenta
+      parameters:
+        - $ref: '#/components/parameters/CuentaIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CuentaPatchRequest'
+            example:
+              tipoCuenta: "AHORROS"
+              estado: true
+      responses:
+        '200':
+          description: Cuenta actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuentaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Cuentas
+      summary: Eliminar cuenta (borrado lógico)
+      description: Marca la cuenta como inactiva (borrado lógico)
+      operationId: deleteCuenta
+      parameters:
+        - $ref: '#/components/parameters/CuentaIdParam'
+      responses:
+        '204':
+          description: Cuenta eliminada exitosamente
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /movimientos:
+    get:
+      tags:
+        - Movimientos
+      summary: Listar todos los movimientos activos
+      description: Obtiene la lista completa de movimientos no eliminados
+      operationId: getAllMovimientos
+      responses:
+        '200':
+          description: Lista de movimientos obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MovimientoResponse'
+
+    post:
+      tags:
+        - Movimientos
+      summary: Registrar un nuevo movimiento
+      description: |
+        Registra un movimiento bancario (depósito o retiro) y actualiza el saldo de la cuenta.
+        
+        **Reglas importantes:**
+        - Para RETIRO: valida que haya saldo suficiente, de lo contrario retorna error 400 con mensaje "Saldo no disponible"
+        - Para DEPOSITO: incrementa el saldo disponible
+        - El campo `valor` siempre debe ser positivo
+      operationId: createMovimiento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoRequest'
+            examples:
+              deposito:
+                summary: Ejemplo de depósito
+                value:
+                  tipoMovimiento: "DEPOSITO"
+                  valor: 600.00
+                  cuentaId: 2
+              retiro:
+                summary: Ejemplo de retiro
+                value:
+                  tipoMovimiento: "RETIRO"
+                  valor: 575.00
+                  cuentaId: 1
+      responses:
+        '201':
+          description: Movimiento registrado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovimientoResponse'
+              example:
+                movimientoId: 1
+                fecha: "2026-06-11T10:30:00Z"
+                tipoMovimiento: "RETIRO"
+                valor: -575.00
+                saldo: 1425.00
+                cuentaId: 1
+        '400':
+          description: Saldo no disponible o validación fallida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: "2026-06-11T10:30:00Z"
+                status: 400
+                error: "Bad Request"
+                message: "Saldo no disponible"
+                details: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /movimientos/{movimientoId}:
+    get:
+      tags:
+        - Movimientos
+      summary: Obtener movimiento por ID
+      description: Obtiene la información detallada de un movimiento específico
+      operationId: getMovimientoById
+      parameters:
+        - $ref: '#/components/parameters/MovimientoIdParam'
+      responses:
+        '200':
+          description: Movimiento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovimientoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Movimientos
+      summary: Actualizar movimiento (no permitido)
+      description: Por trazabilidad bancaria, no se permite modificar movimientos
+      operationId: updateMovimiento
+      parameters:
+        - $ref: '#/components/parameters/MovimientoIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoRequest'
+      responses:
+        '400':
+          description: No se permite modificar movimientos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: "2026-06-11T10:30:00Z"
+                status: 400
+                error: "Bad Request"
+                message: "No se permite modificar movimientos para mantener trazabilidad"
+                details: null
+
+    patch:
+      tags:
+        - Movimientos
+      summary: Actualizar movimiento parcialmente
+      description: Permite marcar un movimiento como eliminado (borrado lógico)
+      operationId: patchMovimiento
+      parameters:
+        - $ref: '#/components/parameters/MovimientoIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MovimientoPatchRequest'
+            example:
+              eliminado: true
+      responses:
+        '200':
+          description: Movimiento actualizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovimientoResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags:
+        - Movimientos
+      summary: Eliminar movimiento (borrado lógico)
+      description: Marca el movimiento como eliminado
+      operationId: deleteMovimiento
+      parameters:
+        - $ref: '#/components/parameters/MovimientoIdParam'
+      responses:
+        '204':
+          description: Movimiento eliminado exitosamente
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /reportes:
+    get:
+      tags:
+        - Reportes
+      summary: Generar estado de cuenta
+      description: |
+        Genera un reporte de estado de cuenta para un cliente específico en un rango de fechas.
+        
+        El reporte incluye:
+        - Todas las cuentas activas del cliente
+        - Todos los movimientos en el rango de fechas especificado
+        - Saldo actual de cada cuenta
+        
+        El formato de salida es una lista plana con un registro por cada movimiento.
+      operationId: getEstadoCuenta
+      parameters:
+        - name: clienteId
+          in: query
+          description: ID del cliente
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 2
+        - name: desde
+          in: query
+          description: Fecha inicial del reporte (formato ISO 8601)
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-06-01"
+        - name: hasta
+          in: query
+          description: Fecha final del reporte (formato ISO 8601)
+          required: true
+          schema:
+            type: string
+            format: date
+            example: "2026-06-30"
+      responses:
+        '200':
+          description: Reporte generado exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReporteEstadoCuentaItem'
+              example:
+                - Fecha: "10/6/2026"
+                  Cliente: "Marianela Montalvo"
+                  "Numero Cuenta": "225487"
+                  Tipo: "Corriente"
+                  "Saldo Inicial": 100.00
+                  Estado: true
+                  Movimiento: 600.00
+                  "Saldo Disponible": 700.00
+                - Fecha: "8/6/2026"
+                  Cliente: "Marianela Montalvo"
+                  "Numero Cuenta": "496825"
+                  Tipo: "Ahorros"
+                  "Saldo Inicial": 540.00
+                  Estado: true
+                  Movimiento: -540.00
+                  "Saldo Disponible": 0.00
+        '400':
+          description: Rango de fechas inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                timestamp: "2026-06-11T10:30:00Z"
+                status: 400
+                error: "Bad Request"
+                message: "El rango de fechas es invalido"
+                details: null
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  parameters:
+    ClienteIdParam:
+      name: clienteId
+      in: path
+      description: ID único del cliente
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 1
+
+    CuentaIdParam:
+      name: cuentaId
+      in: path
+      description: ID único de la cuenta
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 1
+
+    MovimientoIdParam:
+      name: movimientoId
+      in: path
+      description: ID único del movimiento
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 1
+
+  schemas:
+    ClienteRequest:
+      type: object
+      required:
+        - nombre
+        - genero
+        - edad
+        - identificacion
+        - direccion
+        - telefono
+        - contrasena
+        - estado
+      properties:
+        nombre:
+          type: string
+          description: Nombre completo del cliente
+          minLength: 1
+          example: "Jose Lema"
+        genero:
+          $ref: '#/components/schemas/Genero'
+        edad:
+          type: integer
+          description: Edad del cliente
+          minimum: 0
+          example: 34
+        identificacion:
+          type: string
+          description: Número de identificación único del cliente
+          minLength: 1
+          example: "0102030405"
+        direccion:
+          type: string
+          description: Dirección del cliente
+          minLength: 1
+          example: "Otavalo sn y principal"
+        telefono:
+          type: string
+          description: Teléfono de contacto
+          minLength: 1
+          example: "098254785"
+        contrasena:
+          type: string
+          description: Contraseña del cliente
+          minLength: 1
+          format: password
+          example: "1234"
+        estado:
+          type: boolean
+          description: Estado del cliente (activo/inactivo)
+          example: true
+
+    ClienteResponse:
+      type: object
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+          description: ID único del cliente
+          example: 1
+        nombre:
+          type: string
+          description: Nombre completo del cliente
+          example: "Jose Lema"
+        genero:
+          $ref: '#/components/schemas/Genero'
+        edad:
+          type: integer
+          description: Edad del cliente
+          example: 34
+        identificacion:
+          type: string
+          description: Número de identificación único
+          example: "0102030405"
+        direccion:
+          type: string
+          description: Dirección del cliente
+          example: "Otavalo sn y principal"
+        telefono:
+          type: string
+          description: Teléfono de contacto
+          example: "098254785"
+        estado:
+          type: boolean
+          description: Estado del cliente
+          example: true
+
+    ClientePatchRequest:
+      type: object
+      properties:
+        nombre:
+          type: string
+          description: Nombre completo del cliente
+          example: "Jose Lema Actualizado"
+        direccion:
+          type: string
+          description: Dirección del cliente
+        telefono:
+          type: string
+          description: Teléfono de contacto
+        estado:
+          type: boolean
+          description: Estado del cliente
+        contrasena:
+          type: string
+          description: Nueva contraseña
+          format: password
+
+    CuentaRequest:
+      type: object
+      required:
+        - numeroCuenta
+        - tipoCuenta
+        - saldoInicial
+        - estado
+        - clienteId
+      properties:
+        numeroCuenta:
+          type: string
+          description: Número único de la cuenta
+          minLength: 1
+          example: "478758"
+        tipoCuenta:
+          $ref: '#/components/schemas/TipoCuenta'
+        saldoInicial:
+          type: number
+          format: double
+          description: Saldo inicial de la cuenta
+          minimum: 0.00
+          example: 2000.00
+        estado:
+          type: boolean
+          description: Estado de la cuenta (activa/inactiva)
+          example: true
+        clienteId:
+          type: integer
+          format: int64
+          description: ID del cliente propietario de la cuenta
+          example: 1
+
+    CuentaResponse:
+      type: object
+      properties:
+        cuentaId:
+          type: integer
+          format: int64
+          description: ID único de la cuenta
+          example: 1
+        numeroCuenta:
+          type: string
+          description: Número único de la cuenta
+          example: "478758"
+        tipoCuenta:
+          $ref: '#/components/schemas/TipoCuenta'
+        saldoInicial:
+          type: number
+          format: double
+          description: Saldo inicial de la cuenta
+          example: 2000.00
+        saldoDisponible:
+          type: number
+          format: double
+          description: Saldo actual disponible
+          example: 1425.00
+        estado:
+          type: boolean
+          description: Estado de la cuenta
+          example: true
+        clienteId:
+          type: integer
+          format: int64
+          description: ID del cliente propietario
+          example: 1
+
+    CuentaPatchRequest:
+      type: object
+      properties:
+        tipoCuenta:
+          $ref: '#/components/schemas/TipoCuenta'
+        estado:
+          type: boolean
+          description: Estado de la cuenta
+
+    MovimientoRequest:
+      type: object
+      required:
+        - tipoMovimiento
+        - valor
+        - cuentaId
+      properties:
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        valor:
+          type: number
+          format: double
+          description: Valor del movimiento (siempre positivo)
+          minimum: 0.01
+          example: 575.00
+        cuentaId:
+          type: integer
+          format: int64
+          description: ID de la cuenta asociada
+          example: 1
+
+    MovimientoResponse:
+      type: object
+      properties:
+        movimientoId:
+          type: integer
+          format: int64
+          description: ID único del movimiento
+          example: 1
+        fecha:
+          type: string
+          format: date-time
+          description: Fecha y hora del movimiento
+          example: "2026-06-11T10:30:00Z"
+        tipoMovimiento:
+          $ref: '#/components/schemas/TipoMovimiento'
+        valor:
+          type: number
+          format: double
+          description: Valor del movimiento (negativo para retiros)
+          example: -575.00
+        saldo:
+          type: number
+          format: double
+          description: Saldo resultante después del movimiento
+          example: 1425.00
+        cuentaId:
+          type: integer
+          format: int64
+          description: ID de la cuenta asociada
+          example: 1
+
+    MovimientoPatchRequest:
+      type: object
+      properties:
+        eliminado:
+          type: boolean
+          description: Marcar como eliminado
+          example: true
+
+    ReporteEstadoCuentaItem:
+      type: object
+      properties:
+        Fecha:
+          type: string
+          description: Fecha del movimiento (formato d/M/yyyy)
+          example: "10/6/2026"
+        Cliente:
+          type: string
+          description: Nombre del cliente
+          example: "Marianela Montalvo"
+        "Numero Cuenta":
+          type: string
+          description: Número de cuenta
+          example: "225487"
+        Tipo:
+          type: string
+          description: Tipo de cuenta (Ahorros/Corriente)
+          enum:
+            - "Ahorros"
+            - "Corriente"
+          example: "Corriente"
+        "Saldo Inicial":
+          type: number
+          format: double
+          description: Saldo inicial de la cuenta
+          example: 100.00
+        Estado:
+          type: boolean
+          description: Estado de la cuenta
+          example: true
+        Movimiento:
+          type: number
+          format: double
+          description: Valor del movimiento (positivo para depósito, negativo para retiro)
+          example: 600.00
+        "Saldo Disponible":
+          type: number
+          format: double
+          description: Saldo disponible después del movimiento
+          example: 700.00
+
+    Genero:
+      type: string
+      description: Género del cliente
+      enum:
+        - MASCULINO
+        - FEMENINO
+        - OTRO
+      example: "MASCULINO"
+
+    TipoCuenta:
+      type: string
+      description: Tipo de cuenta bancaria
+      enum:
+        - AHORROS
+        - CORRIENTE
+      example: "AHORROS"
+
+    TipoMovimiento:
+      type: string
+      description: Tipo de movimiento bancario
+      enum:
+        - DEPOSITO
+        - RETIRO
+      example: "RETIRO"
+
+    ApiError:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Fecha y hora del error
+          example: "2026-06-11T10:30:00Z"
+        status:
+          type: integer
+          description: Código de estado HTTP
+          example: 400
+        error:
+          type: string
+          description: Descripción del error HTTP
+          example: "Bad Request"
+        message:
+          type: string
+          description: Mensaje descriptivo del error
+          example: "Saldo no disponible"
+        details:
+          type: object
+          additionalProperties:
+            type: string
+          description: Detalles adicionales del error (ej. validaciones)
+          nullable: true
+          example:
+            identificacion: "La identificacion ya existe"
+
+  responses:
+    BadRequest:
+      description: Solicitud inválida o error de validación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          examples:
+            validationError:
+              summary: Error de validación
+              value:
+                timestamp: "2026-06-11T10:30:00Z"
+                status: 400
+                error: "Bad Request"
+                message: "Error de validacion"
+                details:
+                  nombre: "must not be blank"
+            businessError:
+              summary: Error de negocio
+              value:
+                timestamp: "2026-06-11T10:30:00Z"
+                status: 400
+                error: "Bad Request"
+                message: "Saldo no disponible"
+                details: null
+
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: "2026-06-11T10:30:00Z"
+            status: 404
+            error: "Not Found"
+            message: "Cliente no encontrado"
+            details: null
+
+    InternalServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            timestamp: "2026-06-11T10:30:00Z"
+            status: 500
+            error: "Internal Server Error"
+            message: "Error interno del servidor"
+            details: null
+

@@ -1,0 +1,123 @@
+spring:
+  application:
+    name: reto-back
+  datasource:
+    url: jdbc:h2:mem:retodb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driverClassName: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+  jackson:
+    default-property-inclusion: non_null
+  flyway:
+    locations: classpath:db/migration
+    baselineOnMigrate: false
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 15m # ✅ Security: Automatic session timeout
+      cookie:
+        http-only: true # ✅ Security: Protect against XSS reading cookies
+        secure: true # ✅ Security: Only send over HTTPS (ensure production has SSL)
+        same-site: strict # ✅ Security: Mitigate CSRF
+  compression:
+    enabled: true
+    min-response-size: 1024
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+    include-stacktrace: never
+
+# Configuración de contraseñas iniciales (encriptadas con BCrypt)
+app:
+  initial-data:
+    clientes:
+      - id: 1
+        password: "$2a$10$HUEsMz0ZaGN5U6tVCEJw3eHV7f8aM.C3P.dWOWltPvLfM7SzSZH3C"
+      - id: 2
+        password: "$2a$10$aXR2K8n5Uj8yHGVJZfH9qOTiD5FnU7W6QwJ3m8x9R2K7t5Z8n9Q6a"
+      - id: 3
+        password: "$2a$10$WxYzA1b2C3d4E5f6G7h8i9J0k1L2m3N4o5P6q7R8s9T0u1V2w3X4y"
+
+# Configuración de Actuator para monitoreo de salud
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,info,resilience4j
+  endpoint:
+    health:
+      show-details: always
+      enabled: true
+  health:
+    resilience4j:
+      enabled: true
+
+# Configuración de Resilience4j
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 30000
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2000
+    instances:
+      clienteService:
+        baseConfig: default
+
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 1000
+        intervalFunction: exponentialBackoff(initialDelay=1000, multiplier=2.0, randomizationFactor=0.5)
+        retryExceptions:
+          - java.lang.Exception
+        ignoreExceptions:
+          - java.lang.IllegalArgumentException
+    instances:
+      clienteService:
+        baseConfig: default
+
+  timelimiter:
+    configs:
+      default:
+        cancelRunningFuture: true
+        timeoutDuration: 5000
+    instances:
+      clienteService:
+        baseConfig: default
+
+# ✅ Security: Logging seguro
+logging:
+  level:
+    # ✅ Security: Reduce verbose logging that could leak secrets
+    org.springframework: WARN
+    org.springframework.security: INFO
+    com.retoback.api: INFO
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+

@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    container_name: reto-postgres
+    environment:
+      POSTGRES_DB: reto_db
+      POSTGRES_USER: reto_user
+      POSTGRES_PASSWORD: reto_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: reto-app
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: reto_db
+      DB_USER: reto_user
+      DB_PASSWORD: reto_pass
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:
+

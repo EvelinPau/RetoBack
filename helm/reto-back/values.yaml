@@ -1,0 +1,164 @@
+# Configuración global
+replicaCount: 2
+
+image:
+  repository: reto-back
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Configuración del servicio de la aplicación
+service:
+  type: ClusterIP
+  port: 8080
+  targetPort: 8080
+
+# Configuración de Ingress
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: reto-back.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: reto-back-tls
+      hosts:
+        - reto-back.example.com
+
+# Recursos de la aplicación
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 500m
+    memory: 512Mi
+
+# Configuración de autoscaling
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+  targetMemoryUtilizationPercentage: 80
+
+# Health checks
+livenessProbe:
+  httpGet:
+    path: /actuator/health/liveness
+    port: 8080
+  initialDelaySeconds: 60
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /actuator/health/readiness
+    port: 8080
+  initialDelaySeconds: 30
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Variables de entorno de la aplicación
+app:
+  javaOpts: "-Xms512m -Xmx1024m"
+  profile: "prod"
+  logLevel: "INFO"
+
+# Configuración de PostgreSQL
+postgresql:
+  enabled: true
+  host: "reto-back-postgresql"
+  port: 5432
+  database: "reto_db"
+  username: "reto_user"
+  # La contraseña se maneja en secrets
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: "standard"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Secretos (valores por defecto - CAMBIAR EN PRODUCCIÓN)
+secrets:
+  postgresql:
+    password: "changeme_reto_pass"
+  jwt:
+    secret: "changeme_jwt_secret_key_must_be_at_least_256_bits"
+
+# ConfigMap - Configuraciones de la aplicación
+config:
+  server:
+    port: 8080
+  spring:
+    jpa:
+      hibernate:
+        ddlAuto: "validate"
+      showSql: false
+      properties:
+        hibernate:
+          formatSql: true
+    jackson:
+      defaultPropertyInclusion: "non_null"
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: "reto-back-sa"
+
+# Pod annotations
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8080"
+  prometheus.io/path: "/actuator/prometheus"
+
+# Pod security context
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+# Container security context
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - reto-back
+          topologyKey: kubernetes.io/hostname
+

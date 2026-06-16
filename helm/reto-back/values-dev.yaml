@@ -1,0 +1,40 @@
+# Valores para ambiente de desarrollo
+replicaCount: 1
+
+image:
+  tag: "latest"
+  pullPolicy: Always
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 250m
+    memory: 256Mi
+
+autoscaling:
+  enabled: false
+
+app:
+  profile: "dev"
+  logLevel: "DEBUG"
+
+postgresql:
+  persistence:
+    enabled: false
+    size: 5Gi
+
+config:
+  spring:
+    jpa:
+      hibernate:
+        ddlAuto: "update"
+      showSql: true
+
+secrets:
+  postgresql:
+    password: "dev_password"
+  jwt:
+    secret: "dev_jwt_secret_key_for_development_only_change_in_production"
+

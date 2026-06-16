@@ -1,0 +1,425 @@
+{
+  "info": {
+    "_postman_id": "reto-back-api-collection",
+    "name": "RetoBack API",
+    "description": "API REST para clientes, cuentas y movimientos",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "CLIENTES",
+      "item": [
+        {
+          "name": "GET - Listar todos los clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/clientes",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes"]
+            },
+            "description": "Obtiene lista de todos los clientes activos"
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obtener cliente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/clientes/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes", "1"]
+            },
+            "description": "Obtiene un cliente específico por su ID"
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Crear nuevo cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Pérez García\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 35,\n  \"identificacion\": \"1234567890\",\n  \"direccion\": \"Calle Principal 123\",\n  \"telefono\": \"0987654321\",\n  \"contrasena\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/clientes",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes"]
+            },
+            "description": "Crea un nuevo cliente"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Actualizar cliente (completo)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Carlos Pérez\",\n  \"genero\": \"MASCULINO\",\n  \"edad\": 36,\n  \"identificacion\": \"1234567890\",\n  \"direccion\": \"Calle Principal 456\",\n  \"telefono\": \"0987654322\",\n  \"contrasena\": \"newpassword123\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/clientes/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes", "1"]
+            },
+            "description": "Actualiza todos los datos de un cliente"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH - Actualizar cliente (parcial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan Actualizado\",\n  \"telefono\": \"0999999999\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/clientes/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes", "1"]
+            },
+            "description": "Actualiza parcialmente un cliente (solo los campos enviados)"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - Eliminar cliente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/clientes/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["clientes", "1"]
+            },
+            "description": "Elimina un cliente (soft delete - estado = false)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CUENTAS",
+      "item": [
+        {
+          "name": "GET - Listar todas las cuentas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/cuentas",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas"]
+            },
+            "description": "Obtiene lista de todas las cuentas activas"
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obtener cuenta por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/cuentas/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas", "1"]
+            },
+            "description": "Obtiene una cuenta específica por su ID"
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Crear nueva cuenta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"1000001\",\n  \"tipoCuenta\": \"AHORROS\",\n  \"saldoInicial\": 5000.00,\n  \"clienteId\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/cuentas",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas"]
+            },
+            "description": "Crea una nueva cuenta (tipos: AHORROS, CORRIENTE)"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT - Actualizar cuenta (completa)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroCuenta\": \"1000002\",\n  \"tipoCuenta\": \"CORRIENTE\",\n  \"saldoInicial\": 10000.00,\n  \"clienteId\": 1\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/cuentas/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas", "1"]
+            },
+            "description": "Actualiza todos los datos de una cuenta"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH - Actualizar cuenta (parcial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoCuenta\": \"AHORROS\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/cuentas/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas", "1"]
+            },
+            "description": "Actualiza parcialmente una cuenta (solo los campos enviados)"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - Eliminar cuenta",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/cuentas/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["cuentas", "1"]
+            },
+            "description": "Elimina una cuenta (soft delete - estado = false)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "MOVIMIENTOS",
+      "item": [
+        {
+          "name": "GET - Listar todos los movimientos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/movimientos",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos"]
+            },
+            "description": "Obtiene lista de todos los movimientos"
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Obtener movimiento por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/movimientos/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos", "1"]
+            },
+            "description": "Obtiene un movimiento específico por su ID"
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Crear depósito (DEPOSITO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": 1,\n  \"tipoMovimiento\": \"DEPOSITO\",\n  \"valor\": 1000.00\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/movimientos",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos"]
+            },
+            "description": "Crea un depósito (aumenta el saldo disponible)"
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Crear retiro (RETIRO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaId\": 1,\n  \"tipoMovimiento\": \"RETIRO\",\n  \"valor\": 500.00\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/movimientos",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos"]
+            },
+            "description": "Crea un retiro (disminuye el saldo disponible)"
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH - Actualizar movimiento",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eliminado\": false\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/movimientos/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos", "1"]
+            },
+            "description": "Actualiza parcialmente un movimiento"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE - Eliminar movimiento",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/movimientos/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["movimientos", "1"]
+            },
+            "description": "Elimina un movimiento (soft delete - eliminado = true)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "DATABASE",
+      "item": [
+        {
+          "name": "H2 Console",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/h2-console",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["h2-console"]
+            },
+            "description": "Acceso a la consola H2 para consultar la base de datos (JDBC URL: jdbc:h2:mem:testdb, User: sa, Password: vacío)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+
